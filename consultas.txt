@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------------------------
+# Entrar en terminal Odoo con docker compose exec odoo odoo shell -d backstage \ --db_host=db --db_user=odoo --db_password=odoo --no-http             
+# Salir con exit() 
+# Guardar con (env.cr.commit())
+# ------------------------------------------------------------------------------------------------
+# env da acceso a los modelos: cada vez que vaya a hacer consultas en un modelo, debo guardarlo en una variable.
+# search sirve para buscar los registros que cumplen el dominio (con search_count cuenta las que cumplen el dominio.)
+# mapped te pone una lista buscada por lo que pongas en el (name para que te de los nombres)
+# Browse el registro con ese id. .name lee el nombre
+# ------------------------------------------------------------------------------------------------
+# Consulta 1:
+equipos.search_count([('precio_dia', '>=', 50)]) 
+(resultado = 3)
+#Explicación: Del modelo equipos buscame y cuenta cuantos registros cumplen la condición del dominio (que precio_dia de cada equipo es mayor o igual que 50)
+# ------------------------------------------------------------------------------------------------
+# Consulta 2:
+alquileres.search([('estado', '!=', 'En curso')]).mapped('fecha_fin')
+(resultado = [datetime.date(2026, 12, 3), datetime.date(2026, 12, 4), datetime.date(2026, 11, 23), datetime.date(2026, 12, 5)])
+Explicación: Del modelo alquiler busca los registros cuyo estado sea diferente de 'En curso' y damelo en una lista con todas las fechas_fin (el mapped)
+# ------------------------------------------------------------------------------------------------
+# Consulta 3:
+alquileres.search([]).read(['equipo_id'])
+(resultado = [{'id': 1, 'equipo_id': (2, 'Canon R6')}, {'id': 2, 'equipo_id': (5, 'Kit micros Rode')}, {'id': 3, 'equipo_id': (1, 'Sony FX3')}, {'id': 4, 'equipo_id': (2, 'Canon R6')}])
+Explicación: Del modelo alquiler buscame y lee todos los registros de equipo_id, devolviendo una lista de diccionarios que contengan el id y el campo equipo_id.
+# ------------------------------------------------------------------------------------------------
