@@ -14,8 +14,8 @@ equipos.search_count([('precio_dia', '>=', 50)])
 #Explicación: Del modelo equipos buscame y cuenta cuantos registros cumplen la condición del dominio (que precio_dia de cada equipo es mayor o igual que 50)
 # ------------------------------------------------------------------------------------------------
 # Consulta 2:
-alquileres.search([('estado', '!=', 'En curso')]).mapped('fecha_fin')
-(resultado = [datetime.date(2026, 12, 3), datetime.date(2026, 12, 4), datetime.date(2026, 11, 23), datetime.date(2026, 12, 5)])
+alquileres.search([('estado', '!=', 'en curso')]).mapped('fecha_fin')
+(resultado = [datetime.date(2026, 12, 3), datetime.date(2026, 12, 4), datetime.date(2026, 11, 23), datetime.date(2026, 12, 3)])
 Explicación: Del modelo alquiler busca los registros cuyo estado sea diferente de 'En curso' y damelo en una lista con todas las fechas_fin (el mapped)
 # ------------------------------------------------------------------------------------------------
 # Consulta 3:

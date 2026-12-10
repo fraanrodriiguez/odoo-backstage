@@ -4,7 +4,77 @@
 
 ## Apartado 0 · Mi instalación de Odoo
 
-> Sustituye todo lo que está en *cursiva* y borra las líneas que empiezan por `>`. Escribe con tus palabras.
+## Apartado 1 · Mi módulo `backstage_rent`
+
+### 1. Modelos y campos
+
+#### `backstage.equipo`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `name` | `Char` | *Guarda el nombre* |
+| `categoria` | `Selection` | *Permite elegir la categoría del equipo* |
+| `precio_dia` | `Float` | *Guarda el precio por día* |
+| `estado` | `Selection` | *Permite elegir el estado del equipo* |
+| `imagen` | `Image` | *Guarda una imagen del equipo* |
+| `alquiler_ids` | `One2many` | *Alquileres relacionados con el equipo* |
+| `active` | `Boolean` | *Guarda si el equipo esta activo o no* |
+| `notas` | `Text` | *Guarda informaciń adicional* |
+| `fecha_compra` | `Date` | *guarda la fecha de cuando se compró un equipo* |
+
+#### `backstage.alquiler`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `equipo_id` | `Many2one` | *Guarda el equipo que se va a alquilar* |
+| `cliente_id` | `Many2one` | *Guarda el cliente que realiza el alquiler* |
+| `fecha_inicio` y `fecha_fin` | `Date` | *Guardan la fecha de inicio y de fin de un alquiler* |
+| `estado` | `Selection` | *Permite elegir el estado del alquiler* |
+| `dias` | `Integer` | *Guarda el número de días que dura un alquiler* |
+| `total` | `Float` | *Guarda el precio total* |
+### 2. Cómo se calcula el total
+
+_compute_total es un método que calcula un valor a partir de unos campos dados antes.  
+@api.depends es el que indica los campos con los cuales el método _compute_total va a calcular. Se recalcula automáticamente cuando cambian los campos en el @api.depends.
+
+```
+def _compute_total(self):
+        for alquiler in self:
+            if alquiler.fecha_inicio and alquiler.fecha_fin:
+                alquiler.dias = (alquiler.fecha_fin - alquiler.fecha_inicio).days + 1
+            else:
+                alquiler.dias = 0
+            alquiler.total = alquiler.dias * alquiler.equipo_id.precio_dia
+```
+
+### 3. Consultas con `odoo shell`
+
+```
+# ------------------------------------------------------------------------------------------------
+# Consulta 1:
+equipos.search_count([('precio_dia', '>=', 50)]) 
+(resultado = 3)
+#Explicación: Del modelo equipos buscame y cuenta cuantos registros cumplen la condición del dominio (que precio_dia de cada equipo es mayor o igual que 50)
+# ------------------------------------------------------------------------------------------------
+
+# Consulta 2:
+alquileres.search([('estado', '!=', 'en curso')]).mapped('fecha_fin')
+(resultado = [datetime.date(2026, 12, 3), datetime.date(2026, 12, 4), datetime.date(2026, 11, 23), datetime.date(2026, 12, 3)])
+Explicación: Del modelo alquiler busca los registros cuyo estado sea diferente de 'En curso' y damelo en una lista con todas las fechas_fin (el mapped)
+# ------------------------------------------------------------------------------------------------
+
+# Consulta 3:
+alquileres.search([]).read(['equipo_id'])
+(resultado = [{'id': 1, 'equipo_id': (2, 'Canon R6')}, {'id': 2, 'equipo_id': (5, 'Kit micros Rode')}, {'id': 3, 'equipo_id': (1, 'Sony FX3')}, {'id': 4, 'equipo_id': (2, 'Canon R6')}])
+Explicación: Del modelo alquiler buscame y lee todos los registros de equipo_id, devolviendo una lista de diccionarios que contengan el id y el campo equipo_id.
+# ------------------------------------------------------------------------------------------------
+```
+
+### 4. Capturas
+
+![Catálogo de equipos](docs/catalogo.png)
+
+![Formulario de un alquiler con su total](docs/alquiler.png)
 
 ### 1. Mi equipo, el sistema operativo y la base de datos
 
@@ -18,8 +88,6 @@
 *Porque así nos quitamos de configurar las dependencias, como por ejemplo python, que es lo que usamos y no tenemos que configurar manualmente nada.*
 
 ### 2. Arquitectura
-
-> Completa el esquema con los datos de tu `docker-compose.yml`.
 
 ```text
 Navegador ──puerto _8070:8069_──▶ contenedor _odoo_ ────────────────▶ contenedor _services_
