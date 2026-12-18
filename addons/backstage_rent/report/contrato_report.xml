@@ -33,7 +33,7 @@
                             <span t-field="o.cliente_id.city"/><br/>
                             <span>NIF:</span>
                             <span t-field="o.cliente_id.vat"/><br/>
-                            <span>Tipo de cliente:</span>
+                            <strong>Tipo de cliente:</strong>
                             <span t-field="o.cliente_id.tipo_cliente"/>
                         </p>
                         <!-- EQUIPO Y FECHAS -->
